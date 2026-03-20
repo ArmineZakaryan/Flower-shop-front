@@ -1,0 +1,359 @@
+<app-header></app-header>
+
+<div class="admin-container">
+  <div class="container mt-4">
+    <div class="row">
+      <div class="col-12">
+
+        <div class="mb-4">
+          <h2 class="mb-0"><i class="fas fa-box"></i> Manage Products</h2>
+        </div>
+
+        <div class="mb-3">
+          <button class="btn btn-secondary" (click)="goBack()">
+            <i class="fas fa-arrow-left"></i> Back to Admin
+          </button>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-8">
+            <div class="input-group">
+              <span class="input-group-text">
+                🔎
+              </span>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Search products..."
+                [(ngModel)]="searchTerm"
+                (ngModelChange)="onSearch()">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <button class="btn btn-success w-100" (click)="startAdd()">
+              <i class="fas fa-plus"></i> Add New Product
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="loading" class="text-center py-4">
+          <div class="spinner-border text-primary"></div>
+          <p class="mt-2">Loading products...</p>
+        </div>
+
+        <div *ngIf="error" class="alert alert-danger">
+          {{ error }}
+          <button class="btn btn-sm btn-outline-danger float-end" (click)="loadProducts()">
+            Retry
+          </button>
+        </div>
+
+        <div *ngIf="!loading && !error" class="card">
+          <div class="card-header">
+            <h5>Products List ({{ filteredProducts.length }})</h5>
+          </div>
+
+          <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+              <table class="table table-hover mb-0">
+
+                <thead class="table-light">
+                <tr>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Price</th>
+                  <th>Category</th>
+                  <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr *ngFor="let product of filteredProducts; trackBy: trackByProductId">
+
+                  <td>
+                    <img
+                      [src]="getImageUrl(product.image)"
+                      [alt]="product.name"
+                      class="product-thumbnail">
+                  </td>
+
+                  <td>{{ product.name }}</td>
+
+                  <td>
+                    <span class="product-description">
+                      {{ product.description | slice:0:50 }}
+                    </span>
+                  </td>
+
+                  <td>${{ product.price }}</td>
+
+                  <td>
+                    <span class="badge bg-info">
+                      {{ product.category?.name || 'No Category' }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <button
+                        class="btn btn-sm btn-warning me-1"
+                        (click)="startUpdate(product)">
+                        Edit
+                      </button>
+
+                      <button
+                        class="btn btn-sm btn-danger"
+                        (click)="deleteProduct(product.id)">
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr *ngIf="filteredProducts.length === 0">
+                  <td colspan="6" class="text-center py-4">
+                    No products found
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="isUpdating && selectedProduct" class="card mt-4">
+          <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">
+              <i class="fas fa-edit"></i> Update Product: {{ selectedProduct.name }}
+            </h5>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="updateProduct()">
+              <table class="product-edit-table w-100">
+                <tr>
+                  <td>
+                    <label for="updateName" class="form-label">Name</label>
+                    <input
+                      type="text"
+                      class="product-edit-input"
+                      id="updateName"
+                      [(ngModel)]="updateForm.name"
+                      name="name"
+                      required
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <label for="updatePrice" class="form-label">Price</label>
+                    <input
+                      type="number"
+                      class="product-edit-input"
+                      id="updatePrice"
+                      [(ngModel)]="updateForm.price"
+                      name="price"
+                      step="0.01"
+                      min="0"
+                      required
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <label for="updateDescription" class="form-label">Description</label>
+                    <textarea
+                      class="product-edit-input product-edit-textarea"
+                      id="updateDescription"
+                      [(ngModel)]="updateForm.description"
+                      name="description"
+                      rows="3"
+                      required
+                    ></textarea>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <label class="form-label">Image</label>
+                    <input
+                      type="file"
+                      hidden
+                      #fileInput
+                      (change)="onImageFileChange($event)"
+                      accept="image/*"
+                    >
+                    <input
+                      type="text"
+                      class="product-edit-input mb-2"
+                      [(ngModel)]="updateForm.image"
+                      name="image"
+                      placeholder="Old image name"
+                      readonly
+                    >
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      (click)="fileInput.click()"
+                    >
+                      Choose file
+                    </button>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <label for="updateCategory" class="form-label">Category</label>
+                    <select
+                      class="product-edit-input"
+                      id="updateCategory"
+                      [(ngModel)]="updateForm.categoryId"
+                      name="categoryId"
+                      required
+                    >
+                      <option value="">Select a category</option>
+                      <option *ngFor="let category of categories" [value]="category.id">
+                        {{ category.name }}
+                      </option>
+                    </select>
+                  </td>
+                </tr>
+              </table>
+
+              <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-success">
+                  <i class="fas fa-save"></i> Update Product
+                </button>
+                <button type="button" class="btn btn-secondary" (click)="cancelUpdate()">
+                  <i class="fas fa-times"></i> Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div *ngIf="isAdding" class="card mt-4">
+          <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+              <i class="fas fa-plus"></i> Add New Product
+            </h5>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="addProduct()">
+              <table class="product-edit-table w-100">
+                <tr>
+                  <td>
+                    <label for="addName" class="form-label">Name</label>
+                    <input
+                      type="text"
+                      class="product-edit-input"
+                      id="addName"
+                      [(ngModel)]="addForm.name"
+                      name="addName"
+                      placeholder="Enter product name"
+                      required
+                    >
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <label for="addPrice" class="form-label">Price</label>
+                    <input
+                      type="number"
+                      class="product-edit-input"
+                      id="addPrice"
+                      [(ngModel)]="addForm.price"
+                      name="addPrice"
+                      placeholder="Enter price"
+                      step="0.01"
+                      min="0"
+                      required
+                    >
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <label for="addDescription" class="form-label">Description</label>
+                    <textarea
+                      class="product-edit-input product-edit-textarea"
+                      id="addDescription"
+                      [(ngModel)]="addForm.description"
+                      name="addDescription"
+                      placeholder="Enter product description"
+                      rows="3"
+                      required
+                    ></textarea>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <label class="form-label">Image</label>
+
+                    <input
+                      type="file"
+                      hidden
+                      #addFileInput
+                      (change)="onAddImageFileChange($event)"
+                      accept="image/*"
+                    >
+
+                    <input
+                      type="text"
+                      class="product-edit-input mb-2"
+                      [(ngModel)]="addForm.image"
+                      name="addImage"
+                      placeholder="Image filename"
+                    >
+
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      (click)="addFileInput.click()"
+                    >
+                      Choose file
+                    </button>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <label for="addCategory" class="form-label">Category</label>
+                    <select
+                      class="product-edit-input"
+                      id="addCategory"
+                      [(ngModel)]="addForm.categoryId"
+                      name="addCategoryId"
+                      required
+                    >
+                      <option value="">Select a category</option>
+                      <option *ngFor="let category of categories" [value]="category.id">
+                        {{ category.name }}
+                      </option>
+                    </select>
+                  </td>
+                </tr>
+              </table>
+
+              <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-success">
+                  <i class="fas fa-save"></i> Add Product
+                </button>
+                <button type="button" class="btn btn-secondary" (click)="cancelAdd()">
+                  <i class="fas fa-times"></i> Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>

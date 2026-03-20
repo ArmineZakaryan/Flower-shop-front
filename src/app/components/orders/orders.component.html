@@ -1,0 +1,221 @@
+<app-header></app-header>
+
+<div class="orders-page">
+  <div class="orders-container">
+    <div class="orders-header">
+      <button class="btn btn-outline-primary" (click)="goBack()">
+        ← Back to Profile
+      </button>
+      <h1>📦 My Orders</h1>
+      <div class="header-actions">
+        <button class="btn btn-outline-info btn-sm" (click)="loadTestData()" *ngIf="orders.length === 0 && !isLoading">
+          🧪 Test Data
+        </button>
+        <button class="btn btn-outline-secondary" (click)="refreshOrders()">
+          🔄 Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="orders-content">
+      <div class="loading-state" *ngIf="isLoading">
+        <div class="spinner"></div>
+        <p>Loading your orders...</p>
+      </div>
+
+      <div class="empty-state" *ngIf="!isLoading && orders.length === 0 && !hasApiError">
+        <div class="empty-icon">📦</div>
+        <h2>No Orders Yet</h2>
+        <p>You haven't placed any orders yet. Start shopping to see your orders here!</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" (click)="router.navigate(['/shop'])">
+            Start Shopping
+          </button>
+          <button class="btn btn-outline-info" (click)="loadTestData()">
+            🧪 Load Test Data
+          </button>
+        </div>
+      </div>
+
+      <div class="error-state" *ngIf="!isLoading && hasApiError">
+        <div class="error-icon">❌</div>
+        <h2>Unable to Load Orders</h2>
+        <p>{{ apiErrorMessage }}</p>
+        <p class="error-details">This might be because the backend is not running or there's a network issue.</p>
+        <div class="error-actions">
+          <button class="btn btn-primary" (click)="refreshOrders()">
+            🔄 Try Again
+          </button>
+          <button class="btn btn-outline-info" (click)="loadTestData()">
+            🧪 Load Test Data
+          </button>
+        </div>
+      </div>
+
+      <div class="update-form-container" *ngIf="isUpdating && selectedOrder">
+        <div class="card">
+          <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">
+              <i class="fas fa-edit"></i>
+              Update Order #{{ selectedOrder.id }}
+            </h5>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="updateOrder()">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="updateProduct" class="form-label">Product</label>
+                    <select
+                      class="form-control"
+                      id="updateProduct"
+                      [(ngModel)]="updateForm.productId"
+                      name="productId"
+                      required>
+                      <option value="" disabled>Select a product</option>
+                      <option
+                        *ngFor="let product of availableProducts"
+                        [value]="product.id"
+                        [selected]="product.id === selectedOrder.product.id">
+                        {{ product.name }} - ${{ product.price }}
+                      </option>
+                    </select>
+                    <small class="text-muted" *ngIf="isLoadingProducts">Loading products...</small>
+                  </div>
+                </div>
+                <div class="col-md-6 d-flex align-items-end" *ngIf="getSelectedProduct() as selectedProduct">
+                  <div class="mb-3 w-100 text-center">
+                    <label class="form-label d-block">Product Image</label>
+                    <img
+                      [src]="selectedProduct.image ? 'http://localhost:8080/products/img/' + selectedProduct.image : 'assets/images/placeholder.jpg'"
+                      [alt]="selectedProduct.name"
+                      class="order-item-image"
+                      style="max-height: 120px; object-fit: cover;"
+                      onerror="this.src='assets/images/placeholder.jpg'">
+                    <div class="mt-1">
+                      <small class="text-muted">{{ selectedProduct.name }}</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="updateQuantity" class="form-label">Quantity</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="updateQuantity"
+                      [(ngModel)]="updateForm.quantity"
+                      name="quantity"
+                      min="1"
+                      placeholder="Enter quantity"
+                      required>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12">
+                  <div class="mb-3">
+                    <label for="updateAddress" class="form-label">Delivery Address</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="updateAddress"
+                      [(ngModel)]="updateForm.address"
+                      name="address"
+                      placeholder="Enter delivery address"
+                      required>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label class="form-label">New Total</label>
+                    <div class="total-info">
+                      <strong>${{ calculateNewTotal().toFixed(2) }}</strong>
+                      <small class="text-muted d-block">
+                        {{ getSelectedProduct()?.name || 'Select a product' }} × {{ updateForm.quantity }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                  <div>
+                    <button type="submit" class="btn btn-success me-2"
+                            [disabled]="!updateForm.productId || isLoadingProducts">
+                      <i class="fas fa-save"></i> Update Order
+                    </button>
+                    <button type="button" class="btn btn-secondary" (click)="cancelUpdate()">
+                      <i class="fas fa-times"></i> Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="orders-list" *ngIf="!isLoading && orders.length > 0">
+        <div class="order-card" *ngFor="let order of orders">
+          <div class="order-header">
+            <div class="order-info">
+              <h6>Order #{{ order.id }}</h6>
+              <p class="order-date">{{ order.orderDate | date:'MMM dd, yyyy HH:mm' }}</p>
+            </div>
+            <div class="order-status">
+              <span class="badge" [ngClass]="{
+                'bg-success': order.status === 'DELIVERED',
+                'bg-primary': order.status === 'NEW'
+              }">{{ order.status }}</span>
+            </div>
+          </div>
+
+          <div class="order-items">
+            <div class="order-item">
+              <div class="d-flex align-items-center">
+                <img
+                  [src]="order.product && order.product.image ? 'http://localhost:8080/products/img/' + order.product.image : 'assets/images/placeholder.jpg'"
+                  [alt]="order.product && order.product.name ? order.product.name : 'Product image'"
+                  class="order-item-image"
+                  onerror="this.src='assets/images/placeholder.jpg'">
+                <div class="item-details">
+                  <div
+                    class="item-name">{{ order.product && order.product.name ? order.product.name : 'Unknown Product' }}
+                  </div>
+                  <div class="item-meta">
+                    <span class="quantity">Quantity: {{ order.quantity }}</span>
+                    <span
+                      class="price">Price: ${{ order.product && order.product.price ? order.product.price : 0 }}</span>
+                  </div>
+                </div>
+                <div class="item-total">
+                  <strong>${{ (order.product && order.product.price ? order.product.price * order.quantity : 0).toFixed(2) }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="order-footer">
+            <div class="order-total">
+              <strong>Total: ${{ calculateOrderTotal(order).toFixed(2) }}</strong>
+            </div>
+            <div class="order-address" *ngIf="order.address">
+              <small class="text-muted">📍 {{ order.address }}</small>
+            </div>
+            <div class="order-actions" *ngIf="canUpdateOrder(order)">
+              <button class="btn btn-sm btn-warning" (click)="startUpdate(order)">
+                <i class="fas fa-edit"></i> Update Order
+              </button>
+              <small class="text-muted ms-2">{{ getTimeRemaining(order) }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

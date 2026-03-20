@@ -1,0 +1,62 @@
+.promo-card {
+  max-width: 1000px;
+  width: 90%;
+  margin-left: auto;
+  margin-right: 0;
+
+  background: #fff;
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  padding: 1px 26px 60px 230px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+}
+
+.promo-image {
+  position: absolute;
+  left: -20px;
+  top: 45%;
+  transform: translateY(-50%);
+}
+
+.promo-image img {
+  width: 220px;
+  height: auto;
+}
+
+.promo-content {
+  max-width: 800px;
+  text-align: left;
+  top: 45%;
+
+}
+
+.promo-content h2 {
+  font-size: 35px;
+  color: #002b2b;
+  margin-bottom: 20px;
+}
+
+.promo-content p {
+  font-size: 20px;
+  color: #7a7a7a;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.shop {
+  padding: 14px 36px;
+  background: #002b2b;
+  color: #fffefe;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: 0.3s;
+  margin-top: 10px;
+}
+
+.shop:hover {
+  color: #14e414;
+}

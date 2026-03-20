@@ -1,0 +1,161 @@
+.login-page {
+  min-height: 100vh;
+  background: #baf3d0;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.login-card {
+  background: rgba(255, 255, 255, 0.93);
+  backdrop-filter: blur(6px);
+  border-radius: 16px;
+  padding: 32px;
+  width: 320px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+  animation: slideIn 0.6s ease;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.login-header h2 {
+  margin: 0;
+  color: #0a2e2e;
+  font-size: 1.8rem;
+}
+
+.form-group {
+  margin-bottom: 18px;
+  width: 90%;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #495057;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 2px solid #e9ecef;
+  font-size: 1rem;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.input-group {
+  position: relative;
+  width: 88%;
+}
+
+.input-group .form-control {
+  width: 100%;
+  padding-right: 50px;
+  border-radius: 8px;
+  border: 2px solid #e9ecef;
+}
+
+.input-group .btn-outline-secondary {
+  position: absolute;
+  right: -55px;
+  top: 8px;
+  bottom: 0;
+  width: 35px;
+  height: 35px;
+  border: none;
+  color: #6c757d;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.input-group .btn-outline-secondary:hover {
+  background: #f8f9fa;
+  color: #495057;
+}
+
+.input-group .btn-outline-secondary:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.input-group .btn-outline-secondary span {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.error-text {
+  margin: 6px 0 10px;
+  font-size: 0.9rem;
+  color: #e53935;
+}
+
+.btn-login {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, #1bd30d, #cef6be);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.btn-login:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(155, 241, 120, 0.4);
+}
+
+.register-prompt {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.register-prompt p {
+  color: #0a2e2e;
+}
+
+.btn-register {
+  background: none;
+  border: none;
+  color: #0a2e2e;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

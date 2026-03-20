@@ -1,0 +1,64 @@
+<app-header></app-header>
+
+<div class="login-page">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <h2>Login</h2>
+      </div>
+
+      <div class="login-body">
+        <form (ngSubmit)="onLogin($event)">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="Enter your email"
+              class="form-control"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-group">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                name="password"
+                [(ngModel)]="password"
+                placeholder="Enter your password"
+                class="form-control"
+              >
+              <button class="btn btn-outline-secondary" type="button" (click)="togglePasswordVisibility()">
+                <span>{{ showPassword ? '🐵' : '🙈' }}</span>
+              </button>
+            </div>
+          </div>
+
+          <p *ngIf="errorMessage$ | async as errorMsg"
+             class="error-text">
+            {{ errorMsg }}
+          </p>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-login">
+              Login
+            </button>
+          </div>
+
+          <div class="register-prompt">
+            <p>Don't have an account?</p>
+            <button type="button" class="btn-register" (click)="onRegisterClick()">
+              Register
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

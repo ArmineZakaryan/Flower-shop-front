@@ -1,0 +1,71 @@
+<app-header></app-header>
+
+<div class="favorites-container">
+  <div class="container">
+    <div class="favorites-header">
+      <h2><i class="fas">♡</i> My Favorites</h2>
+      <p>Products you've saved for later</p>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-favorites">
+        <div class="loading-spinner"></div>
+        <p>Loading your favorites...</p>
+      </div>
+    } @else if (favoriteItems.length > 0) {
+
+      <div class="favorites-grid">
+
+        @for (item of favoriteItems; track item.id) {
+          <div class="favorite-item">
+
+            <div class="item-image">
+              <img
+                [src]="getImage(item.product?.image || 'placeholder.jpg')"
+                [alt]="item.product?.name">
+
+              <div class="item-overlay">
+                <button
+                  class="overlay-btn remove-btn"
+                  (click)="removeFromFavorites(item.id)">
+                  <i class="fas">♡</i>
+                </button>
+              </div>
+            </div>
+
+            <div class="item-details">
+              <h4>{{ item.product?.name }}</h4>
+              <p class="item-description">
+                {{ item.product?.description }}
+              </p>
+              <p class="item-price">
+                ${{ item.product?.price }}
+              </p>
+            </div>
+
+            <div class="item-actions">
+              <button
+                class="btn btn-primary add-to-cart-btn"
+                (click)="addToCart(item.product?.id)">
+                <i class="fas ">🛒</i> Add to Cart
+              </button>
+            </div>
+          </div>
+        }
+
+      </div>
+    } @else {
+      <div class="empty-favorites">
+        <div class="empty-favorites-content">
+          <i class="fas ">♡</i>
+          <h3>You have no favorite items</h3>
+          <p>Start adding products you love to your favorites!</p>
+          <button class="btn btn-primary" (click)="router.navigate(['/shop'])">
+            <i class="fas ">🛍️</i> Browse Products
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+<app-footer></app-footer>

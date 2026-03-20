@@ -1,0 +1,15 @@
+<section class="categories">
+  <h2 class="section-title">Most popular Categories</h2>
+
+  <div class="categories-grid">
+    @for (cat of categories; track cat.title) {
+      <div class="category-card" [ngClass]="cat.type">
+        <img [src]="cat.image" [alt]="cat.title">
+
+        <div class="overlay">
+          <h3>{{ cat.title }}</h3>
+        </div>
+      </div>
+    }
+  </div>
+</section>

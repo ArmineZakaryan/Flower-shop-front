@@ -1,0 +1,170 @@
+<app-header></app-header>
+
+<div class="admin-container">
+  <div class="container mt-4">
+    <div class="row">
+      <div class="col-12">
+
+        <!-- Header -->
+        <div class="admin-header">
+          <h2><i class="fas fa-tags"></i> Manage Categories</h2>
+          <button class="btn" (click)="goBack()">
+            <i class="fas fa-arrow-left"></i> Back to Admin
+          </button>
+        </div>
+
+        <!-- Search and Add Section -->
+        <div class="row mb-3">
+          <div class="col-md-9">
+            <div class="input-group">
+              <span class="input-group-text">
+                🔎
+              </span>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Search category"
+                [(ngModel)]="searchTerm"
+                (ngModelChange)="onSearch()">
+              <button class="btn btn-success" (click)="startAdd()">
+                <i class="fas fa-plus"></i> Add New Category
+              </button>
+            </div>
+          </div>
+          <div class="col-md-3">
+          </div>
+        </div>
+
+        <div *ngIf="loading" class="text-center py-4">
+          <div class="spinner-border text-primary"></div>
+          <p class="mt-2">Loading categories...</p>
+        </div>
+
+        <div *ngIf="error" class="alert alert-danger">
+          {{ error }}
+          <button class="btn btn-sm btn-outline-danger float-end" (click)="loadCategories()">
+            Retry
+          </button>
+        </div>
+
+        <div class="card mb-4" *ngIf="isAdding">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-plus"></i> Add New Category</h5>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="addCategory()">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="addCategoryName" class="form-label">Category Name</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="addCategoryName"
+                      [(ngModel)]="addForm.name"
+                      name="name"
+                      placeholder="Enter category name"
+                      required>
+                  </div>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                  <div>
+                    <button type="submit" class="btn btn-success me-2">
+                      <i class="fas fa-save"></i> Save Category
+                    </button>
+                    <button type="button" class="btn btn-secondary" (click)="cancelAdd()">
+                      <i class="fas fa-times"></i> Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" *ngIf="filteredCategories.length > 0">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-list"></i> Categories List</h5>
+          </div>
+          <div class="card-body p-0">
+            <table class="table">
+              <thead>
+              <tr>
+                <th>ID</th>
+                <th>Category Name</th>
+                <th>Actions</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let category of filteredCategories">
+                <td>
+                  <span class="badge bg-info">#{{ category.id }}</span>
+                </td>
+                <td>
+                  <strong>{{ category.name }}</strong>
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-warning me-1" (click)="startEdit(category)">
+                    <i class="fas fa-edit"></i> Edit
+                  </button>
+                  <button class="btn btn-sm btn-danger" (click)="deleteCategory(category)">
+                    <i class="fas fa-trash"></i> Delete
+                  </button>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" *ngIf="!loading && !error && filteredCategories.length === 0">
+          <div class="card-body text-center py-4">
+            <div class="empty-icon">🏷️</div>
+            <h5>No Categories Found</h5>
+            <p class="text-muted">There are no categories to display. Start by adding your first category.</p>
+            <button class="btn btn-success" (click)="startAdd()">
+              <i class="fas fa-plus"></i> Add Your First Category
+            </button>
+          </div>
+        </div>
+
+        <div class="card mt-4" *ngIf="isUpdating && selectedCategory">
+          <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="fas fa-edit"></i> Update Category: {{ selectedCategory.name }}</h5>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="updateCategory()">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="updateCategoryName" class="form-label">Category Name</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="updateCategoryName"
+                      [(ngModel)]="updateForm.name"
+                      name="updateName"
+                      placeholder="Enter category name"
+                      required>
+                  </div>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                  <div>
+                    <button type="submit" class="btn btn-success me-2">
+                      <i class="fas fa-save"></i> Update Category
+                    </button>
+                    <button type="button" class="btn btn-secondary" (click)="cancelUpdate()">
+                      <i class="fas fa-times"></i> Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

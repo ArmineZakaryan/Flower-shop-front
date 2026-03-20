@@ -1,0 +1,111 @@
+<app-header></app-header>
+
+<div class="cart-container">
+  <div class="container">
+    <div class="cart-header">
+      <h2><i class="fas ">🛒</i> My Cart</h2>
+      <p>Review and manage your shopping cart items</p>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-cart">
+        <div class="loading-spinner"></div>
+        <p>Loading your cart...</p>
+      </div>
+    } @else if (cartItems.length > 0) {
+
+      <div class="cart-items-section">
+        <div class="cart-items">
+
+          @for (item of cartItems; track item.id) {
+            <div class="cart-item">
+              <div class="item-image">
+                <img
+                  [src]="getImage(item.product?.image || 'placeholder.jpg')"
+                  [alt]="item.product?.name">
+              </div>
+
+              <div class="item-details">
+                <h4>{{ item.product?.name }}</h4>
+                <p class="item-description">
+                  {{ item.product?.description }}
+                </p>
+                <p class="item-price">
+                  ${{ item.product?.price }}
+                </p>
+              </div>
+
+              <div class="item-actions">
+                <p class="total-price">
+                  ${{ item.product?.price }}
+                </p>
+
+                <button
+                  class="remove-btn"
+                  (click)="removeFromCart(item.id)">
+                  <i class="fas ">X</i>
+                </button>
+              </div>
+            </div>
+          }
+
+        </div>
+
+        <div class="cart-summary">
+          <h3>Cart Summary</h3>
+
+          <div class="summary-item">
+            <span>Subtotal:</span>
+            <span>${{ totalAmount }}</span>
+          </div>
+
+          <div class="summary-item">
+            <span>Shipping:</span>
+            <span>Free</span>
+          </div>
+
+          <div class="summary-item total">
+            <span>Total:</span>
+            <span>${{ totalAmount }}</span>
+          </div>
+
+          <div class="summary-actions">
+            <button
+              class="btn btn-outline-secondary"
+              (click)="router.navigate(['/shop'])">
+              <i class="fas ">🛍️</i> Continue Shopping
+            </button>
+
+            <button
+              class="btn btn-primary"
+              (click)="checkout()">
+              <i class="fas ">💳✅</i> Proceed to Checkout
+            </button>
+          </div>
+        </div>
+      </div>
+
+    } @else {
+
+      <div class="empty-cart">
+        <div class="empty-cart-content">
+          <i class="fas ">🛒</i>
+          <h3>Your cart is empty</h3>
+          <p>
+            Looks like you haven't added any products to your cart yet.
+          </p>
+
+          <button
+            class="btn btn-primary"
+            (click)="router.navigate(['/shop'])">
+            <i class="fas ">🛍️</i> Start Shopping
+          </button>
+        </div>
+      </div>
+
+    }
+
+  </div>
+</div>
+
+<app-footer></app-footer>

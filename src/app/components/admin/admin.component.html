@@ -1,0 +1,90 @@
+<app-header></app-header>
+
+<div class="admin-page">
+  <div class="admin-container">
+    <div class="admin-header">
+      <div class="admin-welcome">
+        <h1>👑 Admin Dashboard</h1>
+        <p>Welcome back, {{ currentUser?.name || 'Admin' }}!</p>
+      </div>
+      <div class="admin-actions">
+        <button class="btn btn-outline-danger btn-sm" (click)="logout()">
+          <i class="fas ">🚪</i> Logout
+        </button>
+      </div>
+    </div>
+
+    <div class="admin-content" *ngIf="!isLoading">
+      <div class="admin-stats">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+              <h3>Users</h3>
+              <p>Manage Users</p>
+            </div>
+          </div>
+          <div class="stat-action">
+            <button class="manage-btn" (click)="navigateToUsers()">
+              Manage
+            </button>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon">🌸</div>
+            <div class="stat-info">
+              <h3>Products</h3>
+              <p>Manage Products</p>
+            </div>
+          </div>
+          <div class="stat-action">
+            <button class="manage-btn" (click)="navigateToProducts()">
+              Manage
+            </button>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon">📦</div>
+            <div class="stat-info">
+              <h3>Orders</h3>
+              <p>Manage Orders</p>
+            </div>
+          </div>
+          <div class="stat-action">
+            <button class="manage-btn" (click)="navigateToOrders()">
+              Manage
+            </button>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon">🏷️</div>
+            <div class="stat-info">
+              <h3>Categories</h3>
+              <p>Manage Categories</p>
+            </div>
+          </div>
+          <div class="stat-action">
+            <button class="manage-btn" (click)="navigateToCategories()">
+              Manage
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Loading admin dashboard...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

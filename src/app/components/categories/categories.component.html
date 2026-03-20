@@ -1,0 +1,84 @@
+<app-header></app-header>
+
+<div class="categories-page">
+  <div class="container">
+    <h1 class="page-title">Shop by Category</h1>
+
+    @if (isLoading) {
+      <div class="loading-categories">
+        <p>Loading categories...</p>
+      </div>
+    } @else {
+      <div class="categories-horizontal">
+        <div class="category-card" (click)="selectCategory('All')" [class.active]="selectedCategory === 'All'">
+          <div class="category-icon">
+            <img src="cat-icon.jpg" alt="All Categories">
+          </div>
+          <p class="category-name">All</p>
+        </div>
+
+        @for (category of categories; track category.id) {
+          <div class="category-card" (click)="selectCategory(category.name)"
+               [class.active]="selectedCategory === category.name">
+            <div class="category-icon">
+              <img src="cat-icon.jpg" alt="{{ category.name }}" (error)="onCategoryImageError($event)">
+            </div>
+            <p class="category-name">{{ category.name }}</p>
+          </div>
+        }
+      </div>
+
+      @if (selectedCategory !== null) {
+        <div class="products-section">
+          <h3 class="section-title">
+            @if (selectedCategory === 'All') {
+              All Products
+            } @else {
+              {{ selectedCategory }} Products
+            }
+          </h3>
+
+          @if (isLoadingProducts) {
+            <div class="loading-products">
+              <div class="loading-spinner"></div>
+              <p>Loading products...</p>
+            </div>
+          } @else if (products.length > 0) {
+            <div class="products-grid">
+              @for (product of products; track product.id) {
+                <div class="product-card">
+                  <div class="product-image">
+                    @if (product.image) {
+                      <img [src]="getImage(product.image)" [alt]="product.name"
+                           (error)="console.error('Image failed to load:', getImage(product.image))"/>
+                    } @else {
+                      <div class="no-image">No Image</div>
+                    }
+                  </div>
+                  <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-price">${{ product.price.toFixed(2) }}</p>
+                    <div class="product-actions">
+                      <button class="btn-cart" (click)="addToCart(product.id)">
+                        Add to Cart
+                      </button>
+                      <button class="btn-favorite" (click)="addToFavorites(product.id)">
+                        ♡
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="no-products">
+              <p>No products found in this category.</p>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>
+
+<app-footer></app-footer>

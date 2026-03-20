@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Flower shop</title>
+  <link rel="stylesheet" href="header.component.css">
+</head>
+<body>
+<header class="header">
+  <div class="container">
+
+    <div class="logo">
+      <img src="flowerShop-logo.png" alt="Flower shop AREV">
+      <span class="logo-text"><h2>AREV<br>
+        Flower shop</h2></span>
+    </div>
+
+    <nav class="nav">
+      <a routerLink="/">Home</a>
+      <a routerLink="/shop">Shop</a>
+      <a routerLink="/categories">Categories</a>
+      <a routerLink="/about">About</a>
+      <a *ngIf="isAdmin" routerLink="/admin" class="admin-link">👑 Admin</a>
+    </nav>
+
+    <div class="actions">
+      <a routerLink="/cart">
+        <img src="cart-icon.png" alt="cart-item">
+      </a>
+      <a routerLink="/favorites">
+        <img src="favorite-icon.png" alt="favorite-item">
+      </a>
+      <a routerLink="/account">
+        <img src="account-icon.png" alt="my-account">
+      </a>
+    </div>
+  </div>
+</header>
+</body>
+</html>

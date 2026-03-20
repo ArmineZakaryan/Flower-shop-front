@@ -1,0 +1,50 @@
+<app-header></app-header>
+
+<div class="shop-page">
+  <div class="container">
+    @if (isLoading) {
+      <div class="loading">
+        <p>Loading products...</p>
+      </div>
+    }
+
+    @if (!isLoading && filteredProducts.length > 0) {
+      <div class="products-section">
+        <div class="products-grid">
+          @for (product of filteredProducts; track product.id) {
+            <div class="product-card">
+              <div class="product-image">
+                @if (product.image) {
+                  <img [src]="getImage(product.image)" [alt]="product.name"
+                       (error)="console.error('Image failed to load:', getImage(product.image))"/>
+                } @else {
+                  <div class="no-image">No Image</div>
+                }
+              </div>
+              <div class="product-info">
+                <h3 class="product-name">{{ product.name }}</h3>
+                <p class="product-price">${{ product.price.toFixed(2) }}</p>
+                <div class="product-actions">
+                  <button class="btn-cart" (click)="addToCart(product.id)">
+                    Add to Cart
+                  </button>
+                  <button class="btn-favorite" (click)="addToFavorite(product.id)">
+                    ♡
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (!isLoading && filteredProducts.length === 0) {
+      <div class="empty-state">
+        <p>No products found.</p>
+        <p>Try checking back later.</p>
+      </div>
+    }
+  </div>
+</div>
+<app-footer></app-footer>

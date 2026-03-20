@@ -1,0 +1,126 @@
+<div class="container mt-4">
+  <app-header></app-header>
+
+  <div class="card">
+    <div class="card-header bg-success text-white">
+      <h5 class="mb-0">
+        <i class="fas fa-plus"></i> Add New Product
+      </h5>
+    </div>
+    <div class="card-body">
+      <form (ngSubmit)="addProduct()">
+        <table class="product-edit-table w-100">
+          <tr>
+            <td>
+              <label for="addName" class="form-label">Name</label>
+              <input
+                type="text"
+                class="product-edit-input"
+                id="addName"
+                [(ngModel)]="addForm.name"
+                name="name"
+                placeholder="Enter product name"
+                required
+              >
+            </td>
+          </tr>
+
+          <tr>
+            <td>
+              <label for="addPrice" class="form-label">Price</label>
+              <input
+                type="number"
+                class="product-edit-input"
+                id="addPrice"
+                [(ngModel)]="addForm.price"
+                name="price"
+                placeholder="Enter price"
+                step="0.01"
+                min="0"
+                required
+              >
+            </td>
+          </tr>
+
+          <tr>
+            <td>
+              <label for="addDescription" class="form-label">Description</label>
+              <textarea
+                class="product-edit-input product-edit-textarea"
+                id="addDescription"
+                [(ngModel)]="addForm.description"
+                name="description"
+                placeholder="Enter product description"
+                rows="3"
+                required
+              ></textarea>
+            </td>
+          </tr>
+
+          <tr>
+            <td>
+              <label class="form-label">Image</label>
+
+              <input
+                type="file"
+                hidden
+                #fileInput
+                (change)="onImageFileChange($event)"
+                accept="image/*"
+              >
+
+              <input
+                type="text"
+                class="product-edit-input mb-2"
+                [(ngModel)]="addForm.image"
+                name="image"
+                placeholder="Image filename"
+              >
+
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="fileInput.click()"
+              >
+                Choose file
+              </button>
+            </td>
+          </tr>
+
+          <tr>
+            <td>
+              <label for="addCategory" class="form-label">Category</label>
+              <select
+                class="product-edit-input"
+                id="addCategory"
+                [(ngModel)]="addForm.categoryId"
+                name="categoryId"
+                required
+              >
+                <option value="">Select a category</option>
+                <option *ngFor="let category of categories" [value]="category.id">
+                  {{ category.name }}
+                </option>
+              </select>
+            </td>
+          </tr>
+        </table>
+
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-success" [disabled]="loading">
+            <i class="fas fa-save"></i> {{ loading ? 'Adding...' : 'Add Product' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cancel()">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </form>
+
+      <div *ngIf="error" class="alert alert-danger mt-3">
+        {{ error }}
+      </div>
+    </div>
+  </div>
+
+  <app-footer></app-footer>
+</div>

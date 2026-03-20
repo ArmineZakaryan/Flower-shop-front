@@ -1,0 +1,32 @@
+<section class="best-seller">
+  <div class="container">
+    <h1 class="section-title">Best seller flowers</h1>
+
+    <div class="product-grid">
+      @for (product of bestSellers; track product.id) {
+        <div class="product-card">
+          <img [src]="getImage(product.image)" [alt]="product.name"
+               (error)="console.error('Image failed to load:', getImage(product.image))"/>
+
+          <div class="product-info">
+            <h3>{{ product.name }}</h3>
+            <p class="price">${{ product.price }}</p>
+          </div>
+
+          <div class="card-actions">
+            <button type="button" class="btn-cart" (click)="addToCart(product)">
+              Add to Cart
+            </button>
+            <button type="button" class="btn-favorite" (click)="addToFavorites(product)">
+              ♡
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <div style="text-align: center; padding: 40px; color: #666;">
+          <p>No best seller products available.</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>

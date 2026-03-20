@@ -1,0 +1,266 @@
+<app-header></app-header>
+
+<div class="user-account-container">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4">
+        <div class="user-profile-card">
+          <div class="profile-header">
+            <div class="avatar">
+              <i class="fas ">👤</i>
+            </div>
+            <div class="logout-btn-top">
+              <button class="btn btn-danger btn-sm" (click)="logout()">
+                <i class="fas ">→</i> Logout
+              </button>
+            </div>
+          </div>
+
+          <div class="profile-info" *ngIf="userData">
+            <p> {{ userData.name }} {{ userData.surname }}</p>
+            <p> {{ userData.username }}</p>
+            <button class="btn btn-outline-info btn-sm settings-btn" (click)="showSettings = !showSettings">
+              <i class="fas fa-cog">⚙️</i> Settings
+            </button>
+          </div>
+
+          <div class="profile-actions">
+            <button class="btn btn-primary btn-block mb-2" (click)="navigateToCart()">
+              <i class="fas ">🛒</i> My Cart
+            </button>
+            <button class="btn btn-outline-primary btn-block mb-2" (click)="navigateToFavorites()">
+              <i class="fas ">♡</i> My Favorites
+            </button>
+            <button class="btn btn-outline-secondary btn-block mb-2" (click)="navigateToOrders()" type="button">
+              <i class="fas ">📦</i> My Orders
+            </button>
+          </div>
+
+          <div class="settings-panel" *ngIf="showSettings">
+            <h5><i class="fas fa-cog"></i> Account Settings</h5>
+
+            <div class="settings-section">
+              <h6>Update Profile</h6>
+              <form (ngSubmit)="updateProfile()">
+                <div class="form-group">
+                  <label for="name">Name:</label>
+                  <input type="text" id="name" class="form-control" [(ngModel)]="editUserData.name" name="name"
+                         required>
+                </div>
+                <div class="form-group">
+                  <label for="surname">Surname:</label>
+                  <input type="text" id="surname" class="form-control" [(ngModel)]="editUserData.surname" name="surname"
+                         required>
+                </div>
+                <div class="form-group">
+                  <label for="username">Username:</label>
+                  <input type="text" id="username" class="form-control" [(ngModel)]="editUserData.username"
+                         name="username" required>
+                </div>
+                <div class="form-group">
+                  <label for="email">Email:</label>
+                  <input type="email" id="email" class="form-control" [(ngModel)]="editUserData.email" name="email"
+                         placeholder="Enter your email">
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Update Profile</button>
+              </form>
+            </div>
+
+            <div class="settings-section danger-zone">
+              <h6>Danger Zone</h6>
+              <p class="text-danger small">Once you delete your account, there is no going back. Please be certain.</p>
+              <button class="btn btn-danger btn-sm" (click)="confirmDeleteAccount()">
+                <i class="fas fa-trash"></i> Delete Account
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-8">
+        <div id="welcome-section" class="content-section">
+          <h4>Welcome to Your Profile</h4>
+          <p>Manage your account settings and preferences from here. Use the buttons in your profile card to access
+            different sections of your account.</p>
+        </div>
+
+        <div id="orders-section" class="content-section" [class.hidden]="!showOrdersSection">
+          <h4><i class="fas ">📦</i> My Orders</h4>
+
+          <div class="update-form-container mb-4" *ngIf="isUpdating && selectedOrder">
+            <div class="card">
+              <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                  <i class="fas fa-edit"></i>
+                  Update Order #{{ selectedOrder.id }}
+                </h5>
+              </div>
+              <div class="card-body">
+                <form (ngSubmit)="updateOrder()">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="updateProduct" class="form-label">Product</label>
+                        <div class="product-dropdown-container">
+                          <div class="custom-product-dropdown-trigger"
+                               (click)="toggleProductDropdown()">
+                            <div class="selected-product-display" *ngIf="getSelectedProduct() as selectedProduct">
+                              <img
+                                [src]="selectedProduct.image ? 'http://localhost:8080/products/img/' + selectedProduct.image : 'assets/images/placeholder.jpg'"
+                                [alt]="selectedProduct.name"
+                                class="selected-product-image"
+                                onerror="this.src='assets/images/placeholder.jpg'">
+                              <div class="selected-product-info">
+                                <div class="selected-product-name">{{ selectedProduct.name }}</div>
+                                <div class="selected-product-price">${{ selectedProduct.price }}</div>
+                              </div>
+                            </div>
+                            <div class="selected-product-display" *ngIf="!getSelectedProduct()">
+                              <span class="text-muted">Select a product</span>
+                            </div>
+                            <i class="fas fa-chevron-down dropdown-arrow"></i>
+                          </div>
+
+                          <div class="custom-product-dropdown" *ngIf="showProductDropdown">
+                            <div class="product-option-item"
+                                 *ngFor="let product of availableProducts"
+                                 (click)="selectProduct(product)"
+                                 [class.selected]="product.id === updateForm.productId">
+                              <img
+                                [src]="product.image ? 'http://localhost:8080/products/img/' + product.image : 'assets/images/placeholder.jpg'"
+                                [alt]="product.name"
+                                class="product-option-image"
+                                onerror="this.src='assets/images/placeholder.jpg'">
+                              <div class="product-info">
+                                <div class="product-name">{{ product.name }}</div>
+                                <div class="product-price">${{ product.price }}</div>
+                              </div>
+                            </div>
+                          </div>
+                          <small class="text-muted" *ngIf="isLoadingProducts">Loading products...</small>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="updateQuantity" class="form-label">Quantity</label>
+                        <input
+                          type="number"
+                          class="form-control"
+                          id="updateQuantity"
+                          [(ngModel)]="updateForm.quantity"
+                          name="quantity"
+                          min="1"
+                          placeholder="Enter quantity"
+                          required>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-12">
+                      <div class="mb-3">
+                        <label for="updateAddress" class="form-label">Delivery Address</label>
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="updateAddress"
+                          [(ngModel)]="updateForm.address"
+                          name="address"
+                          placeholder="Enter delivery address"
+                          required>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label class="form-label">New Total</label>
+                        <div class="total-info">
+                          <strong>${{ calculateNewTotal().toFixed(2) }}</strong>
+                          <small class="text-muted d-block">
+                            {{ getSelectedProduct()?.name || 'Select a product' }} × {{ updateForm.quantity }}
+                          </small>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                      <div>
+                        <button type="submit" class="btn btn-success btn-sm me-2"
+                                [disabled]="!updateForm.productId || isLoadingProducts">
+                          <i class="fas fa-save"></i> Update Order
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" (click)="cancelUpdate()">
+                          <i class="fas fa-times"></i> Cancel
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="empty-state" *ngIf="orders.length === 0 && !isLoading">
+            <i class="fas ">📦</i>
+            <p>You have no orders yet</p>
+          </div>
+
+          <div class="orders-list" *ngIf="orders.length > 0">
+            <div class="order-card" *ngFor="let order of orders">
+              <div class="order-header">
+                <div>
+                  <h6>Order #{{ order.id }}</h6>
+                  <p class="order-date">{{ order.orderDate | date:'MMM dd, yyyy HH:mm' }}</p>
+                </div>
+                <div class="order-status">
+                  <span class="badge" [ngClass]="{
+                    'bg-success': order.status === 'DELIVERED',
+                    'bg-primary': order.status === 'NEW'
+                  }">{{ order.status }}</span>
+                </div>
+              </div>
+
+              <div class="order-items">
+                <div class="order-item">
+                  <div class="d-flex align-items-center">
+                    <div class="me-3">
+                      <img
+                        [src]="order.product?.image ? 'http://localhost:8080/products/img/' + order.product.image : 'assets/images/placeholder.jpg'"
+                        [alt]="order.product?.name || 'Product image'"
+                        class="order-item-image"
+                        onerror="this.src='assets/images/placeholder.jpg'; console.error('Image failed to load:', this.src)">
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="order-item-name">{{ order.product?.name || 'Unknown Product' }}</div>
+                      <div class="order-item-details">
+                        <span class="text-muted">Quantity: {{ order.quantity }}</span>
+                        <span class="text-muted ms-3">Price: ${{ order.product?.price || 0 }}</span>
+                      </div>
+                    </div>
+                    <div class="order-item-total">
+                      <strong>${{ ((order.product?.price || 0) * order.quantity).toFixed(2) }}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="order-total">
+                <strong>Total: ${{ (order.product?.price * order.quantity).toFixed(2) }}</strong>
+                <div class="order-address" *ngIf="order.address">
+                  <small class="text-muted">Delivery Address: {{ order.address }}</small>
+                </div>
+                <div class="order-actions" *ngIf="canUpdateOrder(order)">
+                  <button class="btn btn-sm btn-warning" (click)="startUpdate(order)">
+                    <i class="fas fa-edit"></i> Update Order
+                  </button>
+                  <small class="text-muted ms-2">{{ getTimeRemaining(order) }}</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>
