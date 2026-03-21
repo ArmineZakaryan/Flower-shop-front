@@ -32,7 +32,12 @@ export class RegisterComponent {
     this.showPassword = !this.showPassword;
   }
 
-  onRegister(): void {
+  onRegister(event?: Event): void {
+    // Prevent default form submission
+    if (event) {
+      event.preventDefault();
+    }
+
     if (!this.name || !this.surname || !this.username || !this.email || !this.password) {
       this.errorMessage = 'Please fill in all required fields';
       return;
@@ -50,6 +55,9 @@ export class RegisterComponent {
     this.userService.registerUser(registerRequest).subscribe({
       next: (user: User) => {
         console.log('Registration successful:', user);
+        // Show success message before redirecting
+        this.errorMessage = '';
+        alert('Registration successful! Please login with your new account.');
         this.router.navigate(['/login']);
       },
       error: (err) => {
